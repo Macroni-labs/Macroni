@@ -1,0 +1,41 @@
+name: Build Macroni for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build Windows executable
+        shell: powershell
+        run: |
+          .\scripts\build_app.ps1
+
+      - name: Verify executable
+        shell: powershell
+        run: |
+          if (!(Test-Path "dist\Macroni.exe")) {
+            throw "Macroni.exe was not generated"
+          }
+          Get-Item "dist\Macroni.exe"
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Macroni-Windows-x64
+          path: dist/Macroni.exe
+          if-no-files-found: error
+          retention-days: 30
